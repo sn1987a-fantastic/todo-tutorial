@@ -98,9 +98,9 @@ export function TodoApp() {
         className="h-11 text-base"
       />
       <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-        <TabsList aria-label="필터">
+        <TabsList aria-label="필터" className="w-full">
           {FILTERS.map(({ value, label }) => (
-            <TabsTrigger key={value} value={value}>
+            <TabsTrigger key={value} value={value} className="flex-1">
               {label}
             </TabsTrigger>
           ))}
@@ -218,7 +218,7 @@ function TodoItem({
         size="icon-sm"
         onClick={onDelete}
         aria-label={`${todo.text} 삭제`}
-        className="text-muted-foreground hover:text-destructive md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:focus-visible:opacity-100"
+        className="text-muted-foreground hover:text-destructive"
       >
         <Trash2Icon />
       </Button>
