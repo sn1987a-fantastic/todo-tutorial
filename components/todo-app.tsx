@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState, useSyncExternalStore } from "react"
-import { Trash2Icon } from "lucide-react"
+import { ClipboardListIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -28,6 +28,8 @@ export function TodoApp() {
   const [filter, setFilter] = useState<Filter>("all")
 
   const completedCount = todos.filter((todo) => todo.completed).length
+  const progress =
+    todos.length === 0 ? 0 : Math.round((completedCount / todos.length) * 100)
 
   const visibleTodos = todos.filter((todo) =>
     filter === "all"
@@ -63,6 +65,29 @@ export function TodoApp() {
           ? "할 일은 이 브라우저에 저장됩니다"
           : "이 브라우저에서는 할 일이 저장되지 않습니다"}
       </p>
+      {todos.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between text-sm">
+            <span className="font-medium">
+              {completedCount} / {todos.length} 완료
+            </span>
+            <span className="text-xs text-muted-foreground">{progress}%</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="완료율"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            className="h-1.5 overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+      )}
       <Input
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
@@ -70,24 +95,28 @@ export function TodoApp() {
         placeholder="할 일을 입력하고 Enter"
         aria-label="새 할 일"
         autoFocus
+        className="h-11 text-base"
       />
       <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-        <TabsList aria-label="필터">
+        <TabsList aria-label="필터" className="w-full">
           {FILTERS.map(({ value, label }) => (
-            <TabsTrigger key={value} value={value}>
+            <TabsTrigger key={value} value={value} className="flex-1">
               {label}
             </TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
       {visibleTodos.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          {todos.length === 0
-            ? "할 일이 없습니다"
-            : "해당하는 할 일이 없습니다"}
-        </p>
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed py-10 text-muted-foreground">
+          <ClipboardListIcon className="size-8 opacity-60" aria-hidden />
+          <p className="text-sm">
+            {todos.length === 0
+              ? "할 일이 없습니다"
+              : "해당하는 할 일이 없습니다"}
+          </p>
+        </div>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-2">
           {visibleTodos.map((todo) => (
             <TodoItem
               key={todo.id}
@@ -157,7 +186,7 @@ function TodoItem({
   }
 
   return (
-    <li className="group flex min-h-11 items-center gap-3 rounded-lg px-2 hover:bg-muted/50">
+    <li className="group flex min-h-12 items-center gap-3 rounded-xl border bg-card px-3 shadow-xs transition-colors hover:bg-muted/50">
       <Checkbox
         checked={todo.completed}
         onCheckedChange={onToggle}
